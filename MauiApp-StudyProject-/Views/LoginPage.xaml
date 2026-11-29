@@ -1,12 +1,42 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp_StudyProject_.Views.LoginPage"
-             Title="LoginPage">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewmodel="clr-namespace:MauiApp_StudyProject_.ViewModels"
+    x:Class="MauiApp_StudyProject_.Views.LoginPage"
+    x:DataType="viewmodel:LoginViewModel"
+    Title="Sign in">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24"
+                             Spacing="12"
+                             MaximumWidthRequest="420"
+                             VerticalOptions="Center">
+
+            <Label Text="Sign in to BeerList"
+                   FontSize="26"
+                   FontAttributes="Bold" />
+
+            <Label Text="Username" />
+            <Entry Text="{Binding Username, Mode=TwoWay}"
+                   Placeholder="Enter your username"
+                   IsSpellCheckEnabled="False"
+                   IsTextPredictionEnabled="False"
+                   ReturnType="Next" />
+
+            <Label Text="Password" />
+            <Entry Text="{Binding Password, Mode=TwoWay}"
+                   Placeholder="Enter your password"
+                   IsPassword="True"
+                   ReturnType="Go"
+                   ReturnCommand="{Binding LoginCommand}" />
+
+            <Label Text="{Binding Message}"
+                   IsVisible="{Binding HasMessage}" />
+
+            <Button Text="Sign in"
+                    Command="{Binding LoginCommand}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>
