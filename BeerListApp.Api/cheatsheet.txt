@@ -34,3 +34,8 @@ dotnet user-secrets remove "Jwt:Key" --project .\BeerListApp.Api\BeerListApp.Api
 # Secrets are stored outside the project folder.
 # Never commit JWT keys to Git or store them in appsettings.json.
 # User Secrets are for local development, not production.
+
+# User Secrets in Development.
+# Examples:
+dotnet user-secrets set "Seed:AdminPassword" "Admin@123"
+dotnet user-secrets set "Seed:UserPassword" "User@123"

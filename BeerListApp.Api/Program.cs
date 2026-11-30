@@ -12,7 +12,7 @@ namespace BeerListApp.Api
 {
     public partial class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -152,10 +152,27 @@ namespace BeerListApp.Api
             if (app.Environment.IsDevelopment())
             {
                 using var scope = app.Services.CreateScope();
+                var services = scope.ServiceProvider;
 
                 // Apply any pending migrations to the database
-                var db = scope.ServiceProvider.GetRequiredService<BeerListAppDbContext>();
+                var db = services.GetRequiredService<BeerListAppDbContext>();
                 db.Database.Migrate();
+
+                // Seed development data if enabled.
+                if (app.Configuration.GetValue<bool>("Seed:Enabled"))
+                {
+                    // Beers
+                    await DatabaseSeeder.SeedBeersAsync(db);
+
+                    // Users
+                    var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+
+                    await DatabaseSeeder.SeedUsersAsync(
+                        db,
+                        userManager,
+                        app.Configuration["Seed:AdminPassword"] ?? throw new InvalidOperationException("Admin password is missing."),
+                        app.Configuration["Seed:UserPassword"] ?? throw new InvalidOperationException("User password is missing."));
+                }
 
                 app.MapOpenApi();
             }

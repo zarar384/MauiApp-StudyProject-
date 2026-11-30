@@ -37,78 +37,6 @@ namespace BeerListApp.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Beers");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            AlcoholContent = 5.0,
-                            Description = "A light and refreshing ale with a balanced hop flavor.",
-                            Name = "Pale Ale"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            AlcoholContent = 6.5,
-                            Description = "A dark and rich beer with roasted malt flavors.",
-                            Name = "Stout"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            AlcoholContent = 7.0,
-                            Description = "An India Pale Ale with a strong hop aroma and bitterness.",
-                            Name = "IPA"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            AlcoholContent = 4.5,
-                            Description = "A crisp and clean beer with a smooth finish.",
-                            Name = "Lager"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            AlcoholContent = 4.7999999999999998,
-                            Description = "A light and fruity beer made with wheat malt.",
-                            Name = "Wheat Beer"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            AlcoholContent = 4.9000000000000004,
-                            Description = "A pale lager with a light body and a slightly bitter taste.",
-                            Name = "Pilsner"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            AlcoholContent = 5.5,
-                            Description = "A dark beer with a rich and malty flavor.",
-                            Name = "Porter"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            AlcoholContent = 6.0,
-                            Description = "A farmhouse ale with a fruity and spicy character.",
-                            Name = "Saison"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            AlcoholContent = 5.2000000000000002,
-                            Description = "A medium-bodied ale with a balanced malt and hop profile.",
-                            Name = "Amber Ale"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            AlcoholContent = 4.7000000000000002,
-                            Description = "A light and easy-drinking ale with a mild hop flavor.",
-                            Name = "Blonde Ale"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -135,6 +63,22 @@ namespace BeerListApp.Api.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "29a69b83-dfa9-47a6-a7cb-b18dfaa1a001",
+                            ConcurrencyStamp = "admin-role-v1",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = "29a69b83-dfa9-47a6-a7cb-b18dfaa1a002",
+                            ConcurrencyStamp = "user-role-v1",
+                            Name = "User",
+                            NormalizedName = "USER"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
