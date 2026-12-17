@@ -1,32 +1,41 @@
 
 # JWT User Secrets (.NET / Visual Studio)
-# Run commands in Package Manager Console (PM>)
-# Replace the project path if needed.
+# Run commands in PowerShell or Package Manager Console (PM>)
+# Run from the solution root. Replace the project path if needed.
 
 # 1. Initialize User Secrets (only once per project)
 dotnet user-secrets init --project .\BeerListApp.Api\BeerListApp.Api.csproj
 
 # 2. Generate a secure random JWT key (256-bit)
-$bytes = New-Object byte[] 32
-$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($bytes)
-$rng.Dispose()
-$key = [Convert]::ToBase64String($bytes)
+# Run the entire line at once to avoid executing commands in the wrong order.
+[byte[]]$bytes = New-Object byte[] 32; $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes, 0, 32); $rng.Dispose(); $key = [Convert]::ToBase64String($bytes)
 
-# 3. Save the JWT key to User Secrets
+# 3. Verify the generated key
+# Count non-zero bytes. The result should be greater than 0 (usually 32).
+($bytes | Where-Object { $_ -ne 0 }).Count
+# If the result is 0, do not save the key. Run step 2 again.
+
+# 4. Save the JWT key to User Secrets
 dotnet user-secrets set "Jwt:Key" $key --project .\BeerListApp.Api\BeerListApp.Api.csproj
 
-# 4. Check saved secrets
+# 5. Check saved secrets
 dotnet user-secrets list --project .\BeerListApp.Api\BeerListApp.Api.csproj
 
-# 5. View or edit secrets manually
+# 6. View or edit secrets manually
 # Visual Studio -> Right-click BeerListApp.Api -> Manage User Secrets
 
-# 6. Update JWT key (generate a new key using step 2, then run step 3)
+# 7. Update JWT key (run steps 2-5 again)
 # Warning: Existing JWT tokens will become invalid after changing the key.
 
-# 7. Remove JWT key (if needed)
+# 8. Remove JWT key (if needed)
 dotnet user-secrets remove "Jwt:Key" --project .\BeerListApp.Api\BeerListApp.Api.csproj
+
+# Docker (.env)
+# User Secrets are not automatically available inside Docker containers.
+# Copy the generated key into .env as JWT_KEY.
+# Keep JWT_KEY empty in .env.template.
+# Recreate the container after changing the key.
+docker compose up -d --force-recreate
 
 # Notes
 # --project specifies the path to the .csproj file.
@@ -34,8 +43,36 @@ dotnet user-secrets remove "Jwt:Key" --project .\BeerListApp.Api\BeerListApp.Api
 # Secrets are stored outside the project folder.
 # Never commit JWT keys to Git or store them in appsettings.json.
 # User Secrets are for local development, not production.
+# Keep .env out of Git using .gitignore.
+# Generate and save the key in the same PowerShell session.
 
-# User Secrets in Development.
-# Examples:
-dotnet user-secrets set "Seed:AdminPassword" "Admin@123"
-dotnet user-secrets set "Seed:UserPassword" "User@123"
+# User Secrets in Development
+# Examples: Set passwords for development seed users.
+# Replace example passwords with your own secure passwords.
+dotnet user-secrets set "Seed:AdminPassword" "ChangeThisAdminPassword123!" --project .\BeerListApp.Api\BeerListApp.Api.csproj
+dotnet user-secrets set "Seed:UserPassword" "ChangeThisUserPassword123!" --project .\BeerListApp.Api\BeerListApp.Api.csproj
+
+
+
+######################################################
+# Docker Compose - Build, Run & Restart
+# Run commands from the solution root (where docker-compose.yml is located).
+# Make sure Docker Desktop is running.
+
+# Start containers (automatically recreates them if configuration changed)
+docker compose up -d
+
+# Rebuild and restart after API code changes
+docker compose up -d --build
+
+# Force container recreation (e.g., after changing JWT_KEY in .env)
+docker compose up -d --force-recreate
+
+# Check running containers
+docker compose ps
+
+# View API logs
+docker compose logs --tail=50 api
+
+# Stop containers (keeps SQLite data in Docker volumes)
+docker compose down
