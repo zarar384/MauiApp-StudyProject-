@@ -1,69 +1,75 @@
-﻿using MauiApp_StudyProject_.Configuration;
-using MauiApp_StudyProject_.Data;
-using MauiApp_StudyProject_.Models;
+﻿using MauiApp_StudyProject_.Data;
+using MauiApp_StudyProject_.Services;
 using MauiApp_StudyProject_.Views;
-using System.Diagnostics;
-using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace MauiApp_StudyProject_;
 
 public partial class App : Application
 {
-	private readonly AppDatabase _db;
+    private readonly AppDatabase _db;
+    private readonly AuthSessionStore _sessions;
+    private readonly IServiceProvider _services;
+    private readonly ILogger<App> _logger;
 
-	public App(AppDatabase db)
-	{
-		InitializeComponent();
+    public App(
+        AppDatabase db,
+        AuthSessionStore sessions,
+        IServiceProvider services,
+        ILogger<App> logger)
+    {
+        InitializeComponent();
 
-		_db = db;
-	}
+        _db = db;
+        _sessions = sessions;
+        _services = services;
+        _logger = logger;
+    }
 
-	protected override Window CreateWindow(IActivationState? activationState)
-	{
-		var loadingPage = new ContentPage
-		{
-			Content = new ActivityIndicator
-			{
-				IsRunning = true,
-				VerticalOptions = LayoutOptions.Center,
-				HorizontalOptions = LayoutOptions.Center
-			}
-		};
+    protected override Window CreateWindow(
+        IActivationState? activationState)
+    {
+        // Display a loading indicator during initialization.
+        var loadingPage = new ContentPage
+        {
+            Content = new ActivityIndicator
+            {
+                IsRunning = true,
+                VerticalOptions = LayoutOptions.Center,
+                HorizontalOptions = LayoutOptions.Center
+            }
+        };
 
-		var window = new Window(loadingPage);
+        var window = new Window(loadingPage);
 
-        // subscribe to the Loaded event of the loading page
         loadingPage.Loaded += OnLoadingPageLoaded;
+
         return window;
 
-		async void OnLoadingPageLoaded(object? sender, EventArgs e)
-		{
-			// unsubscribe from the Loaded event to avoid multiple calls
-			loadingPage.Loaded -= OnLoadingPageLoaded;
+        async void OnLoadingPageLoaded(object? sender, EventArgs e)
+        {
+            // Prevent multiple initialization calls.
+            loadingPage.Loaded -= OnLoadingPageLoaded;
 
-			try
-			{
-				// Initialize the database
-				await _db.InitializeAsync();
+            try
+            {
+                // Initialize the local SQLite database.
+                await _db.InitializeAsync();
 
-				if(await HasSavedSessionAsync())
-                {
-                    // Navigate to the main page if a valid session exists
-                    window.Page = new MainPage();
-                }
-                else
-                {
-                    // Navigate to the login page if no valid session exists
-                    window.Page = new LoginPage();
-                }
+                // Restore the previously saved session.
+                var session = await _sessions.GetValidSessionAsync();
 
-                // Navigate to the main page after initialization
-                window.Page = new MainPage();
-
-			}
-			catch (Exception ex)
-			{
-				Debug.WriteLine($"Error during app initialization: {ex.Message}");
+                // Resolve the appropriate root page using DI.
+                window.Page = session is not null
+                    ? _services.GetRequiredService<AppShell>()
+                    : _services.GetRequiredService<LoginPage>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to initialize the application.");
 
                 loadingPage.Content = new Label
                 {
@@ -72,36 +78,6 @@ public partial class App : Application
                     HorizontalOptions = LayoutOptions.Center
                 };
             }
-		}
-	}
-
-	private static async Task<bool> HasSavedSessionAsync() 
-	{
-		string? json = await SecureStorage.Default.GetAsync(SecureStorageKeys.AuthSession);
-
-		if(string.IsNullOrWhiteSpace(json))
-			return false;
-
-		try
-		{
-            // check if the session data is valid and not expired
-            var session = JsonSerializer.Deserialize<AuthSession>(json);
-
-			if(session is not null &&
-                !string.IsNullOrWhiteSpace(session.AccessToken) &&
-				session.ExpiresAtUtc > DateTime.UtcNow)
-			{
-                return true;
-            }
-
         }
-		catch(JsonException ex)
-		{
-			Debug.WriteLine($"Failed to deserialize session data: {ex.Message}");
-        }
-
-        // remove unvalid or expired session data 
-        SecureStorage.Default.Remove(SecureStorageKeys.AuthSession);
-        return false;
-	}
+    }
 }
