@@ -6,23 +6,22 @@ namespace MauiApp_StudyProject_;
 
 public partial class AppShell : Shell
 {
-    public const string BeersRoute = "//beers";
+    public const string BeersRoute = "//beers/home";
 
-    private readonly AuthSessionStore _sessions;
+    private readonly BeerDataSourceState _dataSource;
     private readonly ILogger<AppShell> _logger;
 
     private bool _isCheckingAccess;
 
     public AppShell(
-        AuthSessionStore sessions,
+        BeerDataSourceState dataSource,
         ILogger<AppShell> logger)
     {
-        _sessions = sessions;
+        _dataSource = dataSource;
         _logger = logger;
 
         InitializeComponent();
 
-        // Register pages outside the Shell visual hierarchy.
         Routing.RegisterRoute(
             nameof(BeerDetailPage),
             typeof(BeerDetailPage));
@@ -32,7 +31,6 @@ public partial class AppShell : Shell
             typeof(LoginPage));
     }
 
-    // override life cycle method to intercept navigation requests to the protected section of the app
     protected override async void OnNavigating(
         ShellNavigatingEventArgs args)
     {
@@ -42,7 +40,7 @@ public partial class AppShell : Shell
         if (!args.CanCancel || args.Cancelled)
             return;
 
-        // Only check access when entering the protected section.
+        // Check the source only when entering the beer section
         if (!IsBeerSection(args.Target) ||
             IsBeerSection(args.Current))
         {
@@ -65,10 +63,11 @@ public partial class AppShell : Shell
 
             try
             {
-                var session = await _sessions.GetValidSessionAsync();
+                // Select Local, Remote, or require login
+                var source = await _dataSource.SelectAsync();
 
                 // Allow the original navigation request.
-                if (session is not null)
+                if (source is not null)
                     return;
 
                 // Cancel navigation to the protected section.
@@ -82,11 +81,10 @@ public partial class AppShell : Shell
             }
             finally
             {
-                // Always release the pending navigation request.
                 deferral.Complete();
             }
 
-            // Start a new navigation request after releasing the deferral.
+            // The API is online, but the user is not authenticated
             await GoToAsync(nameof(LoginPage));
         }
         catch (Exception ex)
@@ -109,7 +107,6 @@ public partial class AppShell : Shell
         var path = state?.Location?.OriginalString
             .Split('?', '#')[0];
 
-        return path == BeersRoute ||
-               path?.StartsWith(BeersRoute + "/", StringComparison.Ordinal) == true;
+        return path == "//beers" || path?.StartsWith("//beers/", StringComparison.Ordinal) == true;
     }
 }

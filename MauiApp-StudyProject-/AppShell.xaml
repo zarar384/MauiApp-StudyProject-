@@ -54,7 +54,8 @@
     </FlyoutItem>
 
     <!--private section-->
-    <FlyoutItem Title="Seznam Piv" Icon="appiconfg.png">
+    <FlyoutItem Title="Seznam Piv" Icon="appiconfg.png" 
+                Route="beers">
         <ShellContent
             Title="Seznam Piv"
             ContentTemplate="{DataTemplate local:BeerList}"

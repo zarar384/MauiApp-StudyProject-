@@ -2,12 +2,8 @@
 
 namespace MauiApp_StudyProject_.Services
 {
-    public interface IBeerSelectorService: IBeerService
+    public interface IBeerSelectorService : IBeerService
     {
-        /// <summary>
-        /// Determines whether to use the API or the database for beer operations.
-        /// </summary>
-        Task<bool> UseApiAsync();
     }
 
     public interface IBeerService

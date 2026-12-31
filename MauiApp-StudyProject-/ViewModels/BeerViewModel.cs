@@ -12,17 +12,26 @@ namespace MauiApp_StudyProject_.ViewModels
     {
         private readonly IBeerSelectorService _beerService;
         private readonly ILogger<BeerViewModel> _logger;
+        private readonly BeerDataSourceState _dataSource;
 
         public ObservableCollection<Beer> Beers { get; } = new();
+        public string DataSourceLabel => _dataSource.Current switch
+        {
+            BeerDataSource.Local => "Local SQLite",
+            BeerDataSource.Remote => "Remote API",
+            _ => "Not selected"
+        };
 
         public BeerViewModel(
             IBeerSelectorService beerService,
-            ILogger<BeerViewModel> logger)
+            ILogger<BeerViewModel> logger,
+            BeerDataSourceState dataSource)
         {
             Title = "Beer List";
 
             _beerService = beerService;
             _logger = logger;
+            _dataSource = dataSource;
         }
 
         [RelayCommand]
@@ -149,6 +158,13 @@ namespace MauiApp_StudyProject_.ViewModels
                     "Failed to delete the beer. Please try again later.",
                     "OK");
             }
+        }
+
+        public async Task RefreshAsync()
+        {
+            OnPropertyChanged(nameof(DataSourceLabel));
+
+            await LoadBeersCommand.ExecuteAsync(null);
         }
     }
 }

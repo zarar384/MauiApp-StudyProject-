@@ -15,9 +15,15 @@
     </ContentPage.ToolbarItems>
 
     <!--List of Beers-->
-    <Grid RowDefinitions="*,Auto"
-          RowSpacing="10">
-        <RefreshView Grid.Row="0"
+    <Grid RowDefinitions="Auto,*,Auto"
+      RowSpacing="10">
+
+        <Label Grid.Row="0"
+           Text="{Binding DataSourceLabel}"
+           Margin="10,5"
+           FontAttributes="Bold" />
+
+        <RefreshView Grid.Row="1"
                      Command="{Binding LoadBeersCommand}"
                      IsRefreshing="{Binding IsRefreshing}">
             <CollectionView Grid.Row="0"
@@ -78,7 +84,7 @@
             </CollectionView>
         </RefreshView>
 
-        <Button Grid.Row="1"
+        <Button Grid.Row="2"
                 Text="Load Beers"
                 Command="{Binding LoadBeersCommand}"
                 IsEnabled="{Binding IsNotLoading}"

@@ -6,40 +6,42 @@ namespace MauiApp_StudyProject_.Services
     {
         private readonly IBeerService _dbService;
         private readonly IBeerApiService _apiService;
+        private readonly BeerDataSourceState _dataSource;
 
         public BeerServiceSelector(
             IBeerService dbService,
-            IBeerApiService apiService)
+            IBeerApiService apiService,
+            BeerDataSourceState dataSource)
         {
             _dbService = dbService;
             _apiService = apiService;
+            _dataSource = dataSource;
         }
 
         public async Task<List<Beer>> GetBeersAsync()
         {
-            return await UseApiAsync()
+            return UseApi
                 ? await _apiService.GetBeersAsync()
                 : await _dbService.GetBeersAsync();
         }
 
         public async Task<Beer?> GetBeerByIdAsync(int beerId)
         {
-            return await UseApiAsync()
+            return UseApi
                 ? await _apiService.GetBeerByIdAsync(beerId)
                 : await _dbService.GetBeerByIdAsync(beerId);
         }
 
         public async Task<Beer> AddBeerAsync(Beer beer)
         {
-            if (!await UseApiAsync())
-                return await _dbService.AddBeerAsync(beer);
-
-            return await _apiService.AddBeerAsync(beer);
+            return UseApi
+                ? await _apiService.AddBeerAsync(beer)
+                : await _dbService.AddBeerAsync(beer);
         }
 
         public async Task UpdateBeerAsync(Beer beer)
         {
-            if (await UseApiAsync())
+            if (UseApi)
                 await _apiService.UpdateBeerAsync(beer.Id, beer);
             else
                 await _dbService.UpdateBeerAsync(beer);
@@ -47,15 +49,17 @@ namespace MauiApp_StudyProject_.Services
 
         public async Task DeleteBeerAsync(Beer beer)
         {
-            if (await UseApiAsync())
+            if (UseApi)
                 await _apiService.DeleteBeerAsync(beer.Id);
             else
                 await _dbService.DeleteBeerAsync(beer);
         }
 
-        public async Task<bool> UseApiAsync()
+        private bool UseApi => _dataSource.Current switch
         {
-            return await _apiService.IsAvailableAsync();
-        }
+            BeerDataSource.Remote => true,
+            BeerDataSource.Local => false,
+            _ => throw new InvalidOperationException("Beer data source has not been selected.")
+        };
     }
 }

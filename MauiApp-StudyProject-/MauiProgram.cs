@@ -25,6 +25,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<AppDatabase>();
         builder.Services.AddSingleton<IBeerService, BeerService>();
 
+        // Share the selected data source across the application
+        builder.Services.AddSingleton<BeerDataSourceState>();
+
         // Share the session store across the application.
         builder.Services.AddSingleton<AuthSessionStore>();
 
