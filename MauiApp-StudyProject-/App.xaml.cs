@@ -1,6 +1,4 @@
 ﻿using MauiApp_StudyProject_.Data;
-using MauiApp_StudyProject_.Services;
-using MauiApp_StudyProject_.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -9,20 +7,17 @@ namespace MauiApp_StudyProject_;
 public partial class App : Application
 {
     private readonly AppDatabase _db;
-    private readonly AuthSessionStore _sessions;
     private readonly IServiceProvider _services;
     private readonly ILogger<App> _logger;
 
     public App(
         AppDatabase db,
-        AuthSessionStore sessions,
         IServiceProvider services,
         ILogger<App> logger)
     {
         InitializeComponent();
 
         _db = db;
-        _sessions = sessions;
         _services = services;
         _logger = logger;
     }
@@ -57,13 +52,8 @@ public partial class App : Application
                 // Initialize the local SQLite database.
                 await _db.InitializeAsync();
 
-                // Restore the previously saved session.
-                var session = await _sessions.GetValidSessionAsync();
-
-                // Resolve the appropriate root page using DI.
-                window.Page = session is not null
-                    ? _services.GetRequiredService<AppShell>()
-                    : _services.GetRequiredService<LoginPage>();
+                // Open the application shell.
+                window.Page = _services.GetRequiredService<AppShell>();
             }
             catch (Exception ex)
             {
